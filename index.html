@@ -16,11 +16,19 @@ main{max-width:1180px;margin:22px auto;padding:0 18px 48px}.tabs{display:flex;ga
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.panel h3{font-size:15px;margin:0 0 12px}.barrow{margin:10px 0}.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}.bar{height:8px;border-radius:9px;background:#edf2f5;overflow:hidden}.bar i{display:block;height:100%;background:var(--cyan);border-radius:9px}
 form{display:grid;gap:14px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}.field input,.field textarea,.field select,.filters input,.filters select{width:100%;border:1px solid var(--line);border-radius:7px;padding:10px;background:#fbfdfe;color:var(--ink);font:inherit;font-size:13px}.field textarea{resize:vertical;min-height:76px}.span2{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap}.upload{border:1px dashed #a9c3cf;border-radius:10px;padding:15px;background:#f8fcfd}.previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}.preview img,.record img{width:100%;max-height:190px;object-fit:contain;background:#edf3f6;border-radius:7px}.preview button{margin-top:5px}.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:12px}.records{display:grid;gap:11px}.record-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.record h3{margin:0;font-size:16px}.pill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;background:#edf3f6}.pill.pass{background:#e2f4eb;color:#16744e}.pill.bug{background:#fff0e8;color:#b65321}.pill.pending,.pill.blocked{background:#fff6df;color:#8a6818}.record-meta{color:var(--muted);font-size:12px;margin:7px 0 10px}.record p{font-size:13px;margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere}.record a{color:var(--blue);overflow-wrap:anywhere}.record-images{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin:10px 0}.empty{padding:25px;text-align:center;color:var(--muted);background:white;border:1px dashed var(--line);border-radius:10px}.notice{font-size:12px;color:var(--muted);margin-top:10px}
 @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.grid2,.fields{grid-template-columns:1fr}.span2{grid-column:auto}.filters{grid-template-columns:1fr}.brand h1{font-size:21px}}
+.userbar{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;font-size:12px;margin-top:6px}.userbar button{padding:4px 10px;font-size:12px}
+.overlay{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}.overlay[hidden],[hidden]{display:none!important}.login{width:100%;max-width:360px}.login h2{margin:0 0 4px;font-size:20px}
+.lightbox{position:fixed;inset:0;z-index:20;background:#000d;overflow:auto;padding:20px;text-align:center;cursor:zoom-out}.lightbox img{max-width:100%;height:auto}
+.thumb{cursor:zoom-in;min-height:90px}.banner{background:#fff6df;border:1px solid #ead79b;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px}
+#printArea{display:none}
+@page{size:A4;margin:14mm}
+@media print{body{background:#fff;font-size:11pt}body>header,body>main,.overlay,.lightbox{display:none!important}#printArea{display:block}#printArea h1{font-size:18pt;margin:0 0 4px}#printArea h2{font-size:13pt;margin:0 0 6px;break-after:avoid}#printArea table{width:100%;border-collapse:collapse;table-layout:fixed}#printArea th,#printArea td{border:1px solid #bbb;padding:4px 7px;text-align:left;vertical-align:top;font-size:10pt;white-space:pre-wrap;overflow-wrap:anywhere}#printArea th{width:24%;background:#eef4f7;-webkit-print-color-adjust:exact;print-color-adjust:exact}#printArea section{margin-top:18px}#printArea figure{margin:10px 0 0;break-inside:avoid;text-align:center}#printArea figure img{max-width:100%;max-height:230mm;border:1px solid #ccc}#printArea figcaption{font-size:9pt;color:#555}}
 </style>
 </head>
 <body>
-<header><div class="brand"><div><div class="eyebrow">QUALITY ASSURANCE · DEVELOPMENT</div><h1>WEB DAILY LOG</h1><p>網站測試紀錄・問題追蹤・修正管理</p></div><div id="today" class="sub" style="color:white"></div></div></header>
+<header><div class="brand"><div><div class="eyebrow">QUALITY ASSURANCE · DEVELOPMENT</div><h1>WEB DAILY LOG</h1><p>網站測試紀錄・問題追蹤・修正管理</p></div><div><div id="today" class="sub" style="color:white;text-align:right"></div><div id="userbar" class="userbar" hidden><span id="who"></span><button type="button" id="reloadBtn">重新整理</button><button type="button" id="logoutBtn">登出</button></div></div></div></header>
 <main>
+<div id="modeBanner" class="banner" hidden>目前為<b>單機模式</b>：資料只存在這台裝置，其他人看不到。完成雲端設定後即可多人共用。</div>
 <nav class="tabs" aria-label="主選單">
 <button class="tab active" data-view="dashboard">總覽儀表板</button><button class="tab" data-view="form">＋ 新增測試紀錄</button><button class="tab" data-view="records">測試紀錄列表</button><button class="tab" data-view="guide">使用說明</button>
 </nav>
@@ -33,7 +41,7 @@ form{display:grid;gap:14px}.fields{display:grid;grid-template-columns:repeat(2,m
 <div class="panel"><h3>問題處理狀態</h3><div id="statusBars"></div></div>
 <div class="panel"><h3>最近測試紀錄</h3><div id="recent" class="muted">目前尚無紀錄。</div></div>
 </div>
-<div class="panel" style="margin-top:13px"><h3>資料備份與分享</h3><p class="muted">資料目前儲存在這台裝置的瀏覽器。使用 JSON 備份可連同截圖一起匯出及匯入；CSV 可用 Excel 開啟。</p><div class="actions"><button class="primary" id="exportJson">匯出完整資料 JSON</button><button id="exportCsv">匯出 CSV</button><button id="importBtn">匯入 JSON 備份</button><input type="file" id="importFile" accept=".json,application/json" hidden></div></div>
+<div class="panel" style="margin-top:13px"><h3>資料備份與分享</h3><p class="muted">PDF 與 JSON 皆包含截圖；CSV 可用 Excel 開啟（不含截圖）。匯出 PDF 時，請在列印視窗的「目的地／印表機」選擇「另存為 PDF」。</p><div class="actions"><button class="primary" id="exportPdf">匯出完整資料 PDF（含截圖）</button><button id="exportJson">匯出完整資料 JSON</button><button id="exportCsv">匯出 CSV</button><button id="importBtn">匯入 JSON 備份</button><button id="uploadLocal" hidden></button><input type="file" id="importFile" accept=".json,application/json" hidden></div></div>
 </section>
 <section id="form" class="view">
 <div class="heading"><div><h2 id="formTitle">新增網站測試紀錄</h2><div class="sub">填寫實際操作結果，並附上問題畫面截圖。</div></div></div>
@@ -61,60 +69,249 @@ form{display:grid;gap:14px}.fields{display:grid;grid-template-columns:repeat(2,m
 </form></div>
 </section>
 <section id="records" class="view">
-<div class="heading"><div><h2>測試紀錄管理</h2><div class="sub">查看測試項目、截圖及工程師修正狀態。</div></div><div id="recordCount" class="sub"></div></div>
+<div class="heading"><div><h2>測試紀錄管理</h2><div class="sub">查看測試項目、截圖及工程師修正狀態。</div></div><div class="actions" style="align-items:center"><span id="recordCount" class="sub"></span><button type="button" id="exportFiltered">將目前篩選結果匯出 PDF</button></div></div>
 <div class="panel filters"><input id="search" placeholder="搜尋功能、模組、網址、人員或問題描述…"><select id="filterResult"><option value="">全部測試結果</option><option value="pass">通過</option><option value="bug">發現異常</option><option value="pending">待確認</option><option value="blocked">無法測試</option></select><select id="filterFix"><option value="">全部修正狀態</option><option value="open">尚未處理</option><option value="working">修正中</option><option value="fixed">已修正待複測</option><option value="verified">複測通過</option></select></div>
 <div id="recordList" class="records"></div>
 </section>
 <section id="guide" class="view">
 <div class="heading"><div><h2>使用說明</h2><div class="sub">建議測試、修正與複測流程</div></div></div>
 <div class="panel"><ol style="padding-left:22px;margin:0"><li><b>每日測試：</b>逐一點選營運監測平台上的功能按鈕及頁面連結。</li><li><b>建立紀錄：</b>填寫測試日期、功能模組、按鈕名稱、頁面 URL、預期與實際結果。</li><li><b>附上截圖：</b>上傳異常畫面，方便主管及工程師定位問題。</li><li><b>工程師修正：</b>指派負責人並更新修正狀態。</li><li><b>複測結案：</b>修正後重新操作，確認正常後標記「複測通過」。</li></ol></div>
-<div class="panel" style="margin-top:13px"><h3>GitHub Pages 與資料儲存注意事項</h3><p class="muted">本工具是純前端靜態網站，可部署於 GitHub Pages，不需要建置伺服器。測試紀錄與圖片使用瀏覽器 localStorage，僅存在目前使用的瀏覽器／裝置，不會因部署到 GitHub 就自動同步給主管或工程師。請定期匯出 JSON 備份並安全分享。若需要多人即時共用，下一階段需串接具權限控管的雲端資料庫及登入機制。請勿將機敏資料或內部截圖直接提交到公開 GitHub 儲存庫。</p></div>
+<div class="panel" style="margin-top:13px"><h3>資料儲存與安全注意事項</h3><p class="muted">完成雲端設定後，資料存放於 Supabase 雲端資料庫，只有管理者加入成員名單的帳號能讀寫。請勿共用帳號；人員異動時請管理者移除帳號。免費方案不含自動備份，請定期匯出 JSON 備份。匯出的 PDF／JSON 檔案本身沒有密碼保護，請小心傳送。</p></div>
 </section>
 <div id="notice" class="notice" role="status"></div>
 </main>
+<div id="login" class="overlay" hidden><div class="panel login"><h2>Web Daily Log</h2><p class="muted">請使用管理者提供的帳號密碼登入。</p><form id="loginForm"><div class="field"><label for="email">帳號（Email）</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" required></div><button class="primary" type="submit">登入</button><div id="loginMsg" class="notice" role="alert"></div></form></div></div>
+<div id="lightbox" class="lightbox" hidden><img alt="放大截圖"></div>
+<div id="printArea"></div>
 <script>
+/* ===== 雲端設定：填入 Supabase 的兩個值即啟用多人共用（見「設定步驟」） =====
+   只能填 Publishable key（sb_publishable_ 開頭）。絕對不要填 Secret key。 */
+const CLOUD = {
+  url: '',   // 例如 'https://fwbqcntatilrjwfbwhsr.supabase.co'
+  key: ''    // 例如 'sb_publishable_dmYje7NU89giXtyK1xy9FA_GosjhWZZ'
+};
+
 (()=> {
 'use strict';
-const $=id=>document.getElementById(id),KEY='webDailyLog_records_v1';
+const $=id=>document.getElementById(id),KEY='webDailyLog_records_v1',SKEY='webDailyLog_session';
 const fields=['date','tester','module','item','url','result','severity','fix','browser','expected','actual','description','assignee','retest','notes'];
 const labels={pass:'通過 PASS',bug:'發現異常 BUG',pending:'待確認 PENDING',blocked:'無法測試 BLOCKED'};
 const fixes={open:'尚未處理',working:'修正中',fixed:'已修正待複測',verified:'複測通過'};
-let records=[],images=[];
+const severities={low:'低 LOW',medium:'中 MEDIUM',high:'高 HIGH',critical:'重大 CRITICAL'};
+const cloud=!!(CLOUD.url&&CLOUD.key),base=CLOUD.url.replace(/\/+$/,'');
+let records=[],images=[],editVer=null,session=null,busy=false;
+const imgCache=new Map();
 const today=new Date().toLocaleDateString('sv-SE');$('today').textContent=today;$('date').value=today;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');records=Array.isArray(x)?x:[]}catch{records=[]}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(records));return true}catch{$('notice').textContent='瀏覽器儲存空間不足，請匯出備份或減少圖片大小。';return false}}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+const safeImg=d=>/^data:image\//i.test(d||'')?d:'';
+const notice=t=>{$('notice').textContent=t};
+
+/* ---------- Supabase 連線 ---------- */
+function setSession(s){session=s;try{s?localStorage.setItem(SKEY,JSON.stringify(s)):localStorage.removeItem(SKEY)}catch{}}
+async function auth(type,body){
+  const r=await fetch(`${base}/auth/v1/token?grant_type=${type}`,{method:'POST',headers:{apikey:CLOUD.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){const e=Error(d.error_description||d.msg||d.message||'登入失敗');e.status=r.status;throw e}
+  setSession({access:d.access_token,refresh:d.refresh_token,expires:Date.now()+d.expires_in*1000,email:d.user?.email||session?.email||''});
+}
+let refreshing=null;
+function refresh(){return refreshing||=auth('refresh_token',{refresh_token:session.refresh}).catch(e=>{if(e.status>=400&&e.status<500)showLogin('登入已逾時，請重新登入。');throw e}).finally(()=>refreshing=null)}
+async function api(path,{method='GET',body,prefer}={},retry=true){
+  if(!session)throw Error('尚未登入');
+  if(Date.now()>session.expires-60000)await refresh();
+  const headers={apikey:CLOUD.key,Authorization:'Bearer '+session.access,'Content-Type':'application/json'};
+  if(prefer)headers.Prefer=prefer;
+  const r=await fetch(`${base}/rest/v1/${path}`,{method,headers,body:body?JSON.stringify(body):undefined});
+  if(r.status===401&&retry){await refresh();return api(path,{method,body,prefer},false)}
+  const t=await r.text();
+  if(!r.ok){let m=t;try{m=JSON.parse(t).message}catch{}throw Error(m||('HTTP '+r.status))}
+  return t?JSON.parse(t):null;
+}
+const fromRow=r=>({...r.data,id:r.id,_ver:r.updated_at,_by:r.updated_by});
+const toData=x=>({created:x.created,...Object.fromEntries(fields.map(f=>[f,x[f]??''])),images:(x.images||[]).map(({id,name})=>({id,name}))});
+async function fetchRecords(){
+  const all=[];
+  for(let off=0;;off+=500){const page=await api(`wdl_records?select=*&order=id&limit=500&offset=${off}`);all.push(...page);if(page.length<500)break}
+  return all.map(fromRow);
+}
+async function imageData(im){
+  if(im.data)return safeImg(im.data);
+  if(!imgCache.has(im.id)){const r=await api(`wdl_images?select=data&id=eq.${encodeURIComponent(im.id)}`);if(!r.length)return '';imgCache.set(im.id,r[0].data)}
+  return safeImg(imgCache.get(im.id));
+}
+async function withImages(list){
+  const out=[];
+  for(const x of list){const ims=[];for(const im of x.images||[])ims.push({id:im.id,name:im.name,data:await imageData(im)});out.push({...x,images:ims})}
+  return out;
+}
+/* 新增或更新一筆雲端紀錄；ver 用來避免覆蓋他人剛改過的內容 */
+async function cloudSave(x,old,ver){
+  x.images.forEach(im=>{im.id||=x.id+'-'+uid()});
+  let rows;
+  if(old){
+    const guard=ver?`&updated_at=eq.${encodeURIComponent(ver)}`:'';
+    rows=await api(`wdl_records?id=eq.${encodeURIComponent(x.id)}${guard}`,{method:'PATCH',body:{data:toData(x)},prefer:'return=representation'});
+    if(!rows.length)throw Error('這筆紀錄已被其他人更新或刪除。請按「重新整理」後再編輯一次。');
+  }else rows=await api('wdl_records',{method:'POST',body:{id:x.id,data:toData(x)},prefer:'return=representation'});
+  const saved=fromRow(rows[0]);
+  records=[...records.filter(r=>r.id!==x.id),saved];
+  return saved;
+}
+async function cloudImages(x,old){
+  const had=new Set((old?.images||[]).map(i=>i.id));
+  for(const im of x.images){
+    if(had.has(im.id)||!im.data)continue;
+    await api('wdl_images?on_conflict=id',{method:'POST',body:{id:im.id,record_id:x.id,name:im.name,data:im.data},prefer:'resolution=merge-duplicates,return=minimal'});
+    imgCache.set(im.id,im.data);
+  }
+  const keep=new Set(x.images.map(i=>i.id));
+  for(const id of had)if(!keep.has(id))await api(`wdl_images?id=eq.${encodeURIComponent(id)}`,{method:'DELETE'});
+}
+
+/* ---------- 本機資料 ---------- */
+function loadLocal(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(x)?x:[]}catch{return []}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(records));return true}catch{notice('瀏覽器儲存空間不足，請匯出備份或減少圖片大小。');return false}}
+async function reload(){
+  if(!cloud){records=loadLocal()}
+  else{try{records=await fetchRecords();notice('')}catch(e){notice('讀取雲端資料失敗：'+e.message)}}
+  dashboard();if($('records').classList.contains('active'))render();
+}
+
+/* ---------- 畫面 ---------- */
 function show(name){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===name));if(name==='dashboard')dashboard();if(name==='records')render();if(name==='form')$('date').value=$('date').value||today}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{show(b.dataset.view);if(cloud&&['dashboard','records'].includes(b.dataset.view))reload()});
 function dashboard(){
 $('total').textContent=records.length;$('passed').textContent=records.filter(x=>x.result==='pass').length;
 $('openbugs').textContent=records.filter(x=>x.result==='bug'&&x.fix!=='verified').length;
 $('fixed').textContent=records.filter(x=>['fixed','verified'].includes(x.fix)).length;
 $('statusBars').innerHTML=Object.entries(fixes).map(([k,v])=>{let n=records.filter(x=>x.fix===k).length;return `<div class="barrow"><div class="barlabel"><span>${v}</span><b>${n}</b></div><div class="bar"><i style="width:${records.length?n/records.length*100:0}%"></i></div></div>`}).join('');
-const recent=[...records].sort((a,b)=>b.created.localeCompare(a.created)).slice(0,5);
-$('recent').innerHTML=recent.length?recent.map(x=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(x.item)}</b><div class="muted">${esc(x.date)} · ${esc(x.module)} · ${labels[x.result]}</div></div>`).join(''):'目前尚無紀錄，請新增第一筆測試。';
+const recent=[...records].sort((a,b)=>String(b.created).localeCompare(String(a.created))).slice(0,5);
+$('recent').innerHTML=recent.length?recent.map(x=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(x.item)}</b><div class="muted">${esc(x.date)} · ${esc(x.module)} · ${esc(labels[x.result])}</div></div>`).join(''):'目前尚無紀錄，請新增第一筆測試。';
+const n=cloud?loadLocal().length:0;$('uploadLocal').hidden=!n;$('uploadLocal').textContent=`上傳本機舊紀錄到雲端（${n} 筆）`;
 }
-function preview(){ $('previews').innerHTML=images.map((x,i)=>`<div class="preview"><img src="${x.data}" alt="測試截圖"><button type="button" data-rm="${i}">移除</button><div class="muted">${esc(x.name)}</div></div>`).join('');document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{images.splice(+b.dataset.rm,1);preview()})}
-$('screenshots').onchange=async e=>{for(const f of e.target.files){if(!f.type.startsWith('image/'))continue;if(f.size>5*1024*1024){$('formMsg').textContent=`${f.name} 超過 5 MB，未加入。`;continue}const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});images.push({name:f.name,data})}preview();e.target.value=''};
-function reset(){ $('recordForm').reset();$('recordId').value='';$('date').value=today;images=[];preview();$('formTitle').textContent='新增網站測試紀錄';$('formMsg').textContent=''}
+function preview(){ $('previews').innerHTML=images.map((x,i)=>`<div class="preview">${x.data?`<img src="${esc(safeImg(x.data))}" alt="測試截圖">`:'<div class="muted">截圖載入中…</div>'}<button type="button" data-rm="${i}">移除</button><div class="muted">${esc(x.name)}</div></div>`).join('');document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{images.splice(+b.dataset.rm,1);preview()})}
+/* 壓縮截圖以節省空間（保留文字清晰度） */
+async function shrink(file){
+  const raw=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)});
+  try{
+    const img=new Image();img.src=raw;await img.decode();
+    const k=Math.min(1,Math.sqrt(4e6/(img.width*img.height))),c=document.createElement('canvas');
+    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+    const out=c.toDataURL('image/jpeg',.85);
+    return out.length<raw.length?out:raw;
+  }catch{return raw}
+}
+$('screenshots').onchange=async e=>{for(const f of [...e.target.files]){if(!f.type.startsWith('image/'))continue;if(f.size>5*1024*1024){$('formMsg').textContent=`${f.name} 超過 5 MB，未加入。`;continue}images.push({name:f.name,data:await shrink(f)})}preview();e.target.value=''};
+function reset(){ $('recordForm').reset();$('recordId').value='';editVer=null;$('date').value=today;images=[];preview();$('formTitle').textContent='新增網站測試紀錄';$('formMsg').textContent=''}
 $('clearForm').onclick=reset;$('cancelForm').onclick=()=>{reset();show('records')};
-$('recordForm').onsubmit=e=>{e.preventDefault();const id=$('recordId').value||'WDL-'+Date.now(),old=records.find(x=>x.id===id);const x={id,created:old?.created||new Date().toISOString(),images:images.slice(),...Object.fromEntries(fields.map(f=>[f,$(f).value]))};if(old)records=records.map(r=>r.id===id?x:r);else records.push(x);if(save()){reset();show('records');$('notice').textContent='紀錄已儲存。'}};
-function edit(id){const x=records.find(r=>r.id===id);if(!x)return;$('recordId').value=id;fields.forEach(f=>$(f).value=x[f]??'');images=(x.images||[]).slice();preview();$('formTitle').textContent='編輯／更新測試紀錄';show('form')}
-function remove(id){if(!confirm('確定刪除這筆測試紀錄？'))return;records=records.filter(x=>x.id!==id);save();render();dashboard()}
-function render(){
-const q=$('search').value.toLowerCase(),r=$('filterResult').value,f=$('filterFix').value;
-const list=[...records].filter(x=>(!r||x.result===r)&&(!f||x.fix===f)&&[x.item,x.module,x.url,x.tester,x.actual,x.description,x.assignee].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||b.created.localeCompare(a.created));
-$('recordCount').textContent=`顯示 ${list.length}／${records.length} 筆`;
-$('recordList').innerHTML=list.length?list.map(x=>`<article class="record"><div class="record-top"><h3>${esc(x.item)}</h3><div><span class="pill ${x.result}">${labels[x.result]}</span> <span class="pill">${fixes[x.fix]}</span></div></div><div class="record-meta">${esc(x.date)} · ${esc(x.tester)} · ${esc(x.module)} · 嚴重程度：${esc(x.severity)}</div><p><b>實際結果：</b>${esc(x.actual)}</p>${x.expected?`<p><b>預期結果：</b>${esc(x.expected)}</p>`:''}${x.description?`<p><b>問題描述：</b>${esc(x.description)}</p>`:''}<p><b>負責工程師：</b>${esc(x.assignee||'未指派')}　<b>設備：</b>${esc(x.browser||'未填寫')}</p>${x.url?`<p><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">開啟測試頁面 ↗ ${esc(x.url)}</a></p>`:''}${x.images?.length?`<div class="record-images">${x.images.map(im=>`<a href="${im.data}" target="_blank" rel="noopener"><img src="${im.data}" alt="測試截圖"><div class="muted">${esc(im.name)}</div></a>`).join('')}</div>`:''}<div class="actions"><button data-edit="${esc(x.id)}">編輯／更新狀態</button><button data-del="${esc(x.id)}">刪除</button></div></article>`).join(''):'<div class="empty">沒有符合條件的紀錄。</div>';
-document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(b.dataset.edit));document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>remove(b.dataset.del));
+$('recordForm').onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  const id=$('recordId').value||'WDL-'+uid(),old=records.find(x=>x.id===id);
+  const x={id,created:old?.created||new Date().toISOString(),images:images.map(i=>({...i})),...Object.fromEntries(fields.map(f=>[f,$(f).value]))};
+  if(!cloud){if(old)records=records.map(r=>r.id===id?x:r);else records.push(x);if(save()){reset();show('records');notice('紀錄已儲存。')}return}
+  busy=true;$('formMsg').textContent='儲存中…';
+  try{
+    if($('recordId').value&&!old)throw Error('這筆紀錄已被其他人刪除。');
+    const saved=await cloudSave(x,old,editVer);
+    /* 若截圖上傳中斷，保留表單，再按一次儲存即可補傳 */
+    $('recordId').value=id;editVer=saved._ver;images=x.images;
+    try{await cloudImages(x,old)}catch(err){
+      const stored=old?.images||[];records=records.map(r=>r.id===id?{...r,images:stored}:r);
+      throw Error('文字已儲存，但截圖上傳失敗，請再按一次儲存。'+err.message);
+    }
+    reset();show('records');notice('紀錄已儲存到雲端。');
+  }catch(err){$('formMsg').textContent='儲存失敗：'+err.message}
+  finally{busy=false}
+};
+async function edit(id){
+  const x=records.find(r=>r.id===id);if(!x)return;reset();$('recordId').value=id;editVer=x._ver||null;fields.forEach(f=>$(f).value=x[f]??'');
+  images=(x.images||[]).map(i=>({...i}));preview();$('formTitle').textContent='編輯／更新測試紀錄';show('form');
+  const list=images;
+  for(const im of list)if(!im.data){try{im.data=await imageData(im)}catch{}if(images!==list)return;preview()}
 }
+async function remove(id){
+  if(!confirm('確定刪除這筆測試紀錄？'+(cloud?'（所有人都會看不到）':'')))return;
+  if(cloud){try{await api(`wdl_records?id=eq.${encodeURIComponent(id)}`,{method:'DELETE'})}catch(e){alert('刪除失敗：'+e.message);return}}
+  records=records.filter(x=>x.id!==id);if(!cloud)save();render();dashboard();
+}
+function filtered(){
+  const q=$('search').value.toLowerCase(),r=$('filterResult').value,f=$('filterFix').value;
+  return records.filter(x=>(!r||x.result===r)&&(!f||x.fix===f)&&[x.item,x.module,x.url,x.tester,x.actual,x.description,x.assignee].join(' ').toLowerCase().includes(q)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.created).localeCompare(String(a.created)));
+}
+let observer=null;
+function render(){
+const list=filtered();
+$('recordCount').textContent=`顯示 ${list.length}／${records.length} 筆`;
+$('recordList').innerHTML=list.length?list.map(x=>`<article class="record"><div class="record-top"><h3>${esc(x.item)}</h3><div><span class="pill ${esc(x.result)}">${esc(labels[x.result])}</span> <span class="pill">${esc(fixes[x.fix])}</span></div></div><div class="record-meta">${esc(x.date)} · ${esc(x.tester)} · ${esc(x.module)} · 嚴重程度：${esc(x.severity)}${x._by?` · 最後更新：${esc(x._by)}`:''}</div><p><b>實際結果：</b>${esc(x.actual)}</p>${x.expected?`<p><b>預期結果：</b>${esc(x.expected)}</p>`:''}${x.description?`<p><b>問題描述：</b>${esc(x.description)}</p>`:''}<p><b>負責工程師：</b>${esc(x.assignee||'未指派')}　<b>設備：</b>${esc(x.browser||'未填寫')}</p>${x.retest?`<p><b>複測日期：</b>${esc(x.retest)}</p>`:''}${x.notes?`<p><b>補充備註：</b>${esc(x.notes)}</p>`:''}${x.url?(safeUrl(x.url)?`<p><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">開啟測試頁面 ↗ ${esc(x.url)}</a></p>`:`<p>${esc(x.url)}</p>`):''}${x.images?.length?`<div class="record-images">${x.images.map((im,i)=>`<div><img class="thumb" data-rec="${esc(x.id)}" data-i="${i}" alt="測試截圖"><div class="muted">${esc(im.name)}</div></div>`).join('')}</div>`:''}<div class="actions"><button data-edit="${esc(x.id)}">編輯／更新狀態</button><button data-del="${esc(x.id)}">刪除</button></div></article>`).join(''):'<div class="empty">沒有符合條件的紀錄。</div>';
+document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(b.dataset.edit));document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>remove(b.dataset.del));
+/* 捲動到才下載截圖，節省流量 */
+observer?.disconnect();
+observer=new IntersectionObserver(es=>es.forEach(async en=>{if(!en.isIntersecting)return;const el=en.target;observer.unobserve(el);const im=records.find(r=>r.id===el.dataset.rec)?.images?.[+el.dataset.i];if(!im)return;try{const d=await imageData(im);if(d)el.src=d;else el.alt='截圖遺失'}catch{el.alt='截圖載入失敗'}}),{rootMargin:'300px'});
+document.querySelectorAll('img.thumb').forEach(el=>{el.onclick=()=>{if(!el.src)return;$('lightbox').querySelector('img').src=el.src;$('lightbox').hidden=false};observer.observe(el)});
+}
+$('lightbox').onclick=()=>{$('lightbox').hidden=true};
 ['search','filterResult','filterFix'].forEach(id=>$(id).addEventListener('input',render));
+
+/* ---------- 匯出 ---------- */
 function download(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
-$('exportJson').onclick=()=>download(new Blob([JSON.stringify({app:'Web Daily Log',version:1,exportedAt:new Date().toISOString(),records},null,2)],{type:'application/json'}),`WebDailyLog_${today}.json`);
-$('exportCsv').onclick=()=>{const cols=fields;const csv=[['id',...cols].join(','),...records.map(x=>[x.id,...cols].map(k=>'"'+String(k==='id'?x.id:x[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),`WebDailyLog_${today}.csv`)};
+async function exportPdf(button,pick){
+  const label=button.textContent;button.disabled=true;button.textContent='準備中…';
+  try{
+    if(cloud)records=await fetchRecords();
+    const list=await withImages(pick());
+    if(!list.length){alert('沒有可匯出的紀錄。');return}
+    const row=(k,v)=>`<tr><th>${k}</th><td>${esc(v||'—')}</td></tr>`;
+    const count=f=>list.filter(f).length;
+    $('printArea').innerHTML=`<h1>Web Daily Log 網站測試紀錄</h1><div>匯出日期：${today}　共 ${list.length} 筆｜通過 ${count(x=>x.result==='pass')}｜待修正問題 ${count(x=>x.result==='bug'&&x.fix!=='verified')}｜已修正／複測 ${count(x=>['fixed','verified'].includes(x.fix))}</div>`+
+      list.map((x,n)=>`<section><h2>${n+1}. ${esc(x.item)}</h2><table><tbody>${row('測試日期',x.date)}${row('測試人員',x.tester)}${row('功能模組',x.module)}${row('頁面連結',x.url)}${row('測試結果',labels[x.result])}${row('嚴重程度',severities[x.severity])}${row('修正狀態',fixes[x.fix])}${row('瀏覽器／設備',x.browser)}${row('預期結果',x.expected)}${row('實際結果',x.actual)}${row('問題描述',x.description)}${row('負責工程師',x.assignee)}${row('複測日期',x.retest)}${row('補充備註',x.notes)}</tbody></table>${x.images.map(im=>im.data?`<figure><img src="${esc(im.data)}" alt="測試截圖"><figcaption>${esc(im.name)}</figcaption></figure>`:`<p>（截圖 ${esc(im.name)} 遺失）</p>`).join('')}</section>`).join('');
+    await Promise.all([...$('printArea').querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+    const title=document.title;document.title=`WebDailyLog_${today}`;
+    addEventListener('afterprint',()=>{document.title=title},{once:true});
+    window.print();
+  }catch(e){alert('匯出 PDF 失敗：'+e.message)}
+  finally{button.disabled=false;button.textContent=label}
+}
+$('exportPdf').onclick=e=>exportPdf(e.currentTarget,()=>[...records].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.created).localeCompare(String(b.created))));
+$('exportFiltered').onclick=e=>exportPdf(e.currentTarget,filtered);
+$('exportJson').onclick=async()=>{try{if(cloud)records=await fetchRecords();const out=(await withImages(records)).map(({_ver,_by,...x})=>x);download(new Blob([JSON.stringify({app:'Web Daily Log',version:1,exportedAt:new Date().toISOString(),records:out},null,2)],{type:'application/json'}),`WebDailyLog_${today}.json`)}catch(e){alert('匯出失敗：'+e.message)}};
+$('exportCsv').onclick=()=>{const cell=v=>{let t=String(v??'');if(/^[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};const csv=[['id',...fields].join(','),...records.map(x=>['id',...fields].map(k=>cell(x[k])).join(','))].join('\r\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),`WebDailyLog_${today}.csv`)};
+
+/* ---------- 匯入 ---------- */
+async function importRecords(incoming){
+  const list=incoming.filter(x=>x&&x.id).map(x=>({...x,id:String(x.id),created:x.created||new Date().toISOString(),images:(x.images||[]).filter(i=>safeImg(i.data)||i.id).map(i=>({...i}))}));
+  if(!cloud){const m=new Map(records.map(x=>[x.id,x]));list.forEach(x=>m.set(x.id,x));records=[...m.values()];if(!save())throw Error('儲存空間不足');return list.length}
+  records=await fetchRecords();
+  let n=0;
+  for(const x of list){
+    const old=records.find(r=>r.id===x.id);
+    await cloudSave(x,old);await cloudImages(x,old);
+    notice(`上傳中… ${++n}／${list.length}`);
+  }
+  return n;
+}
 $('importBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text()),incoming=Array.isArray(data)?data:data.records;if(!Array.isArray(incoming))throw Error('格式錯誤');if(!confirm(`匯入 ${incoming.length} 筆紀錄？相同 ID 將以匯入資料覆蓋。`))return;const m=new Map(records.map(x=>[x.id,x]));incoming.forEach(x=>{if(x.id)m.set(x.id,x)});records=[...m.values()];if(save()){dashboard();alert('匯入完成。')}}catch(err){alert('無法讀取此 JSON 備份檔。')}finally{e.target.value=''}};
-load();dashboard();
+$('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text()),incoming=Array.isArray(data)?data:data.records;if(!Array.isArray(incoming))throw Error('格式錯誤');if(!confirm(`匯入 ${incoming.length} 筆紀錄？相同 ID 將以匯入資料覆蓋。`))return;const n=await importRecords(incoming);notice('');dashboard();alert(`匯入完成，共 ${n} 筆。`)}catch(err){alert('匯入失敗：'+err.message)}finally{e.target.value=''}};
+$('uploadLocal').onclick=async e=>{const b=e.currentTarget,local=loadLocal();if(!confirm(`將這台裝置的 ${local.length} 筆舊紀錄上傳到雲端？相同 ID 會覆蓋雲端資料。本機原資料會保留。`))return;b.disabled=true;try{const n=await importRecords(local);try{localStorage.setItem(KEY+'_uploaded',localStorage.getItem(KEY));localStorage.removeItem(KEY)}catch{}notice(`已上傳 ${n} 筆到雲端。`);dashboard()}catch(err){alert('上傳失敗（可再按一次重試）：'+err.message)}finally{b.disabled=false}};
+
+/* ---------- 登入 ---------- */
+function showLogin(msg=''){setSession(null);records=[];imgCache.clear();reset();$('recordList').innerHTML='';$('printArea').innerHTML='';dashboard();$('userbar').hidden=true;$('loginMsg').textContent=msg;$('login').hidden=false;document.querySelector('main').inert=true}
+async function enter(){
+  const member=await api('rpc/wdl_is_member',{method:'POST',body:{}});
+  if(member!==true){showLogin('此帳號尚未加入成員名單，請聯絡管理者。');return}
+  $('login').hidden=true;document.querySelector('main').inert=false;$('userbar').hidden=false;$('who').textContent=session.email;show('dashboard');await reload();
+}
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginMsg').textContent='登入中…';try{await auth('password',{email:$('email').value.trim(),password:$('password').value});$('password').value='';await enter()}catch(err){$('loginMsg').textContent=err.status===400?'帳號或密碼錯誤。':'無法登入：'+err.message}};
+$('logoutBtn').onclick=()=>{const t=session?.access;if(t)fetch(`${base}/auth/v1/logout?scope=local`,{method:'POST',headers:{apikey:CLOUD.key,Authorization:'Bearer '+t}}).catch(()=>{});notice('');showLogin()};
+$('reloadBtn').onclick=reload;
+
+if(!cloud){$('modeBanner').hidden=false;reload()}
+else{
+  try{session=JSON.parse(localStorage.getItem(SKEY))}catch{}
+  if(session){document.querySelector('main').inert=true;enter().catch(e=>showLogin('請重新登入。'+e.message))}else showLogin();
+}
 })();
 </script>
 </body>
