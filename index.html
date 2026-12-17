@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Web Daily Log 網站測試與 Bug 追蹤管理工具">
+<title>Web Daily Log｜網站測試管理平台</title>
+<style>
+:root{--navy:#123b58;--blue:#087f9b;--cyan:#16a6b8;--bg:#f2f7fa;--card:#fff;--ink:#193447;--muted:#698092;--line:#d8e4ea;--green:#16865c;--orange:#d97736;--red:#c84646;--shadow:0 4px 16px #153d5510}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif}
+header{background:linear-gradient(115deg,#075b83,#10a5b7);color:white;padding:22px max(20px,calc((100% - 1180px)/2));}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}.eyebrow{font-size:11px;letter-spacing:.15em;opacity:.8}.brand h1{font-size:25px;margin:3px 0}.brand p{font-size:13px;margin:0;opacity:.9}
+main{max-width:1180px;margin:22px auto;padding:0 18px 48px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab,button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:8px;padding:9px 13px;font:inherit;font-size:13px;font-weight:650;cursor:pointer}.tab.active,.primary{background:var(--blue);color:#fff;border-color:var(--blue)}button:hover,.tab:hover{filter:brightness(.97)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #69c9d5;outline-offset:2px}
+.view{display:none}.view.active{display:block}.heading{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin:5px 0 14px}.heading h2{font-size:20px;margin:0}.sub,.muted{color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.stat,.panel,.record{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px;box-shadow:var(--shadow)}.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:27px;margin-top:3px}.green{color:var(--green)}.orange{color:var(--orange)}.blue{color:var(--blue)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.panel h3{font-size:15px;margin:0 0 12px}.barrow{margin:10px 0}.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}.bar{height:8px;border-radius:9px;background:#edf2f5;overflow:hidden}.bar i{display:block;height:100%;background:var(--cyan);border-radius:9px}
+form{display:grid;gap:14px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}.field input,.field textarea,.field select,.filters input,.filters select{width:100%;border:1px solid var(--line);border-radius:7px;padding:10px;background:#fbfdfe;color:var(--ink);font:inherit;font-size:13px}.field textarea{resize:vertical;min-height:76px}.span2{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap}.upload{border:1px dashed #a9c3cf;border-radius:10px;padding:15px;background:#f8fcfd}.previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}.preview img,.record img{width:100%;max-height:190px;object-fit:contain;background:#edf3f6;border-radius:7px}.preview button{margin-top:5px}.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:12px}.records{display:grid;gap:11px}.record-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.record h3{margin:0;font-size:16px}.pill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;background:#edf3f6}.pill.pass{background:#e2f4eb;color:#16744e}.pill.bug{background:#fff0e8;color:#b65321}.pill.pending,.pill.blocked{background:#fff6df;color:#8a6818}.record-meta{color:var(--muted);font-size:12px;margin:7px 0 10px}.record p{font-size:13px;margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere}.record a{color:var(--blue);overflow-wrap:anywhere}.record-images{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin:10px 0}.empty{padding:25px;text-align:center;color:var(--muted);background:white;border:1px dashed var(--line);border-radius:10px}.notice{font-size:12px;color:var(--muted);margin-top:10px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.grid2,.fields{grid-template-columns:1fr}.span2{grid-column:auto}.filters{grid-template-columns:1fr}.brand h1{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div><div class="eyebrow">QUALITY ASSURANCE · DEVELOPMENT</div><h1>WEB DAILY LOG</h1><p>網站測試紀錄・問題追蹤・修正管理</p></div><div id="today" class="sub" style="color:white"></div></div></header>
+<main>
+<nav class="tabs" aria-label="主選單">
+<button class="tab active" data-view="dashboard">總覽儀表板</button><button class="tab" data-view="form">＋ 新增測試紀錄</button><button class="tab" data-view="records">測試紀錄列表</button><button class="tab" data-view="guide">使用說明</button>
+</nav>
+<section id="dashboard" class="view active">
+<div class="heading"><div><h2>測試工作總覽</h2><div class="sub">掌握測試數量、異常問題及修正進度</div></div></div>
+<div class="stats">
+<div class="stat"><span>測試總筆數</span><strong id="total">0</strong></div><div class="stat"><span>測試通過</span><strong id="passed" class="green">0</strong></div><div class="stat"><span>待修正問題</span><strong id="openbugs" class="orange">0</strong></div><div class="stat"><span>已修正／複測</span><strong id="fixed" class="blue">0</strong></div>
+</div>
+<div class="grid2">
+<div class="panel"><h3>問題處理狀態</h3><div id="statusBars"></div></div>
+<div class="panel"><h3>最近測試紀錄</h3><div id="recent" class="muted">目前尚無紀錄。</div></div>
+</div>
+<div class="panel" style="margin-top:13px"><h3>資料備份與分享</h3><p class="muted">資料目前儲存在這台裝置的瀏覽器。使用 JSON 備份可連同截圖一起匯出及匯入；CSV 可用 Excel 開啟。</p><div class="actions"><button class="primary" id="exportJson">匯出完整資料 JSON</button><button id="exportCsv">匯出 CSV</button><button id="importBtn">匯入 JSON 備份</button><input type="file" id="importFile" accept=".json,application/json" hidden></div></div>
+</section>
+<section id="form" class="view">
+<div class="heading"><div><h2 id="formTitle">新增網站測試紀錄</h2><div class="sub">填寫實際操作結果，並附上問題畫面截圖。</div></div></div>
+<div class="panel"><form id="recordForm">
+<input type="hidden" id="recordId">
+<div class="fields">
+<div class="field"><label for="date">測試日期 *</label><input id="date" type="date" required></div>
+<div class="field"><label for="tester">測試人員 *</label><input id="tester" required placeholder="例如：王小姐"></div>
+<div class="field"><label for="module">功能模組 *</label><input id="module" required placeholder="例如：即時運轉監測"></div>
+<div class="field"><label for="item">測試項目／按鈕名稱 *</label><input id="item" required placeholder="例如：水位歷線圖"></div>
+<div class="field span2"><label for="url">頁面連結 URL</label><input id="url" type="url" placeholder="https://example.com/page"></div>
+<div class="field"><label for="result">測試結果 *</label><select id="result"><option value="pass">通過 PASS</option><option value="bug">發現異常 BUG</option><option value="pending">待確認 PENDING</option><option value="blocked">無法測試 BLOCKED</option></select></div>
+<div class="field"><label for="severity">問題嚴重程度</label><select id="severity"><option value="low">低 LOW</option><option value="medium" selected>中 MEDIUM</option><option value="high">高 HIGH</option><option value="critical">重大 CRITICAL</option></select></div>
+<div class="field"><label for="fix">修正狀態</label><select id="fix"><option value="open">尚未處理</option><option value="working">修正中</option><option value="fixed">已修正待複測</option><option value="verified">複測通過</option></select></div>
+<div class="field"><label for="browser">瀏覽器／設備</label><input id="browser" placeholder="例如：Chrome / Windows 11"></div>
+<div class="field span2"><label for="expected">預期結果 EXPECTED RESULT</label><textarea id="expected" placeholder="正常情況下，按下按鈕應該出現什麼畫面？"></textarea></div>
+<div class="field span2"><label for="actual">實際結果 ACTUAL RESULT *</label><textarea id="actual" required placeholder="實際點擊後出現什麼畫面？是否有錯誤訊息、資料錯誤或連結失效？"></textarea></div>
+<div class="field span2"><label for="description">問題描述／工程師修正事項</label><textarea id="description" placeholder="描述異常位置、錯誤內容及希望工程師處理的事項。"></textarea></div>
+<div class="field"><label for="assignee">負責工程師</label><input id="assignee" placeholder="待指派／工程師姓名"></div>
+<div class="field"><label for="retest">複測日期</label><input id="retest" type="date"></div>
+<div class="field span2"><label for="screenshots">問題畫面截圖</label><div class="upload"><div style="font-weight:700;font-size:13px">📷 上傳測試畫面截圖</div><div class="muted">支援 JPG、PNG、WEBP，可多張上傳；單張上限 5 MB。</div><input id="screenshots" type="file" accept="image/*" multiple style="margin-top:10px"><div id="previews" class="previews"></div></div></div>
+<div class="field span2"><label for="notes">補充備註</label><textarea id="notes" placeholder="其他需要主管或工程師注意的事項"></textarea></div>
+</div>
+<div class="actions"><button class="primary" type="submit">儲存測試紀錄</button><button type="button" id="clearForm">清空表單</button><button type="button" id="cancelForm">取消</button></div><div id="formMsg" class="notice" role="status"></div>
+</form></div>
+</section>
+<section id="records" class="view">
+<div class="heading"><div><h2>測試紀錄管理</h2><div class="sub">查看測試項目、截圖及工程師修正狀態。</div></div><div id="recordCount" class="sub"></div></div>
+<div class="panel filters"><input id="search" placeholder="搜尋功能、模組、網址、人員或問題描述…"><select id="filterResult"><option value="">全部測試結果</option><option value="pass">通過</option><option value="bug">發現異常</option><option value="pending">待確認</option><option value="blocked">無法測試</option></select><select id="filterFix"><option value="">全部修正狀態</option><option value="open">尚未處理</option><option value="working">修正中</option><option value="fixed">已修正待複測</option><option value="verified">複測通過</option></select></div>
+<div id="recordList" class="records"></div>
+</section>
+<section id="guide" class="view">
+<div class="heading"><div><h2>使用說明</h2><div class="sub">建議測試、修正與複測流程</div></div></div>
+<div class="panel"><ol style="padding-left:22px;margin:0"><li><b>每日測試：</b>逐一點選營運監測平台上的功能按鈕及頁面連結。</li><li><b>建立紀錄：</b>填寫測試日期、功能模組、按鈕名稱、頁面 URL、預期與實際結果。</li><li><b>附上截圖：</b>上傳異常畫面，方便主管及工程師定位問題。</li><li><b>工程師修正：</b>指派負責人並更新修正狀態。</li><li><b>複測結案：</b>修正後重新操作，確認正常後標記「複測通過」。</li></ol></div>
+<div class="panel" style="margin-top:13px"><h3>GitHub Pages 與資料儲存注意事項</h3><p class="muted">本工具是純前端靜態網站，可部署於 GitHub Pages，不需要建置伺服器。測試紀錄與圖片使用瀏覽器 localStorage，僅存在目前使用的瀏覽器／裝置，不會因部署到 GitHub 就自動同步給主管或工程師。請定期匯出 JSON 備份並安全分享。若需要多人即時共用，下一階段需串接具權限控管的雲端資料庫及登入機制。請勿將機敏資料或內部截圖直接提交到公開 GitHub 儲存庫。</p></div>
+</section>
+<div id="notice" class="notice" role="status"></div>
+</main>
+<script>
+(()=> {
+'use strict';
+const $=id=>document.getElementById(id),KEY='webDailyLog_records_v1';
+const fields=['date','tester','module','item','url','result','severity','fix','browser','expected','actual','description','assignee','retest','notes'];
+const labels={pass:'通過 PASS',bug:'發現異常 BUG',pending:'待確認 PENDING',blocked:'無法測試 BLOCKED'};
+const fixes={open:'尚未處理',working:'修正中',fixed:'已修正待複測',verified:'複測通過'};
+let records=[],images=[];
+const today=new Date().toLocaleDateString('sv-SE');$('today').textContent=today;$('date').value=today;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');records=Array.isArray(x)?x:[]}catch{records=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(records));return true}catch{$('notice').textContent='瀏覽器儲存空間不足，請匯出備份或減少圖片大小。';return false}}
+function show(name){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===name));if(name==='dashboard')dashboard();if(name==='records')render();if(name==='form')$('date').value=$('date').value||today}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
+function dashboard(){
+$('total').textContent=records.length;$('passed').textContent=records.filter(x=>x.result==='pass').length;
+$('openbugs').textContent=records.filter(x=>x.result==='bug'&&x.fix!=='verified').length;
+$('fixed').textContent=records.filter(x=>['fixed','verified'].includes(x.fix)).length;
+$('statusBars').innerHTML=Object.entries(fixes).map(([k,v])=>{let n=records.filter(x=>x.fix===k).length;return `<div class="barrow"><div class="barlabel"><span>${v}</span><b>${n}</b></div><div class="bar"><i style="width:${records.length?n/records.length*100:0}%"></i></div></div>`}).join('');
+const recent=[...records].sort((a,b)=>b.created.localeCompare(a.created)).slice(0,5);
+$('recent').innerHTML=recent.length?recent.map(x=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(x.item)}</b><div class="muted">${esc(x.date)} · ${esc(x.module)} · ${labels[x.result]}</div></div>`).join(''):'目前尚無紀錄，請新增第一筆測試。';
+}
+function preview(){ $('previews').innerHTML=images.map((x,i)=>`<div class="preview"><img src="${x.data}" alt="測試截圖"><button type="button" data-rm="${i}">移除</button><div class="muted">${esc(x.name)}</div></div>`).join('');document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{images.splice(+b.dataset.rm,1);preview()})}
+$('screenshots').onchange=async e=>{for(const f of e.target.files){if(!f.type.startsWith('image/'))continue;if(f.size>5*1024*1024){$('formMsg').textContent=`${f.name} 超過 5 MB，未加入。`;continue}const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});images.push({name:f.name,data})}preview();e.target.value=''};
+function reset(){ $('recordForm').reset();$('recordId').value='';$('date').value=today;images=[];preview();$('formTitle').textContent='新增網站測試紀錄';$('formMsg').textContent=''}
+$('clearForm').onclick=reset;$('cancelForm').onclick=()=>{reset();show('records')};
+$('recordForm').onsubmit=e=>{e.preventDefault();const id=$('recordId').value||'WDL-'+Date.now(),old=records.find(x=>x.id===id);const x={id,created:old?.created||new Date().toISOString(),images:images.slice(),...Object.fromEntries(fields.map(f=>[f,$(f).value]))};if(old)records=records.map(r=>r.id===id?x:r);else records.push(x);if(save()){reset();show('records');$('notice').textContent='紀錄已儲存。'}};
+function edit(id){const x=records.find(r=>r.id===id);if(!x)return;$('recordId').value=id;fields.forEach(f=>$(f).value=x[f]??'');images=(x.images||[]).slice();preview();$('formTitle').textContent='編輯／更新測試紀錄';show('form')}
+function remove(id){if(!confirm('確定刪除這筆測試紀錄？'))return;records=records.filter(x=>x.id!==id);save();render();dashboard()}
+function render(){
+const q=$('search').value.toLowerCase(),r=$('filterResult').value,f=$('filterFix').value;
+const list=[...records].filter(x=>(!r||x.result===r)&&(!f||x.fix===f)&&[x.item,x.module,x.url,x.tester,x.actual,x.description,x.assignee].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||b.created.localeCompare(a.created));
+$('recordCount').textContent=`顯示 ${list.length}／${records.length} 筆`;
+$('recordList').innerHTML=list.length?list.map(x=>`<article class="record"><div class="record-top"><h3>${esc(x.item)}</h3><div><span class="pill ${x.result}">${labels[x.result]}</span> <span class="pill">${fixes[x.fix]}</span></div></div><div class="record-meta">${esc(x.date)} · ${esc(x.tester)} · ${esc(x.module)} · 嚴重程度：${esc(x.severity)}</div><p><b>實際結果：</b>${esc(x.actual)}</p>${x.expected?`<p><b>預期結果：</b>${esc(x.expected)}</p>`:''}${x.description?`<p><b>問題描述：</b>${esc(x.description)}</p>`:''}<p><b>負責工程師：</b>${esc(x.assignee||'未指派')}　<b>設備：</b>${esc(x.browser||'未填寫')}</p>${x.url?`<p><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">開啟測試頁面 ↗ ${esc(x.url)}</a></p>`:''}${x.images?.length?`<div class="record-images">${x.images.map(im=>`<a href="${im.data}" target="_blank" rel="noopener"><img src="${im.data}" alt="測試截圖"><div class="muted">${esc(im.name)}</div></a>`).join('')}</div>`:''}<div class="actions"><button data-edit="${esc(x.id)}">編輯／更新狀態</button><button data-del="${esc(x.id)}">刪除</button></div></article>`).join(''):'<div class="empty">沒有符合條件的紀錄。</div>';
+document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(b.dataset.edit));document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>remove(b.dataset.del));
+}
+['search','filterResult','filterFix'].forEach(id=>$(id).addEventListener('input',render));
+function download(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+$('exportJson').onclick=()=>download(new Blob([JSON.stringify({app:'Web Daily Log',version:1,exportedAt:new Date().toISOString(),records},null,2)],{type:'application/json'}),`WebDailyLog_${today}.json`);
+$('exportCsv').onclick=()=>{const cols=fields;const csv=[['id',...cols].join(','),...records.map(x=>[x.id,...cols].map(k=>'"'+String(k==='id'?x.id:x[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),`WebDailyLog_${today}.csv`)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text()),incoming=Array.isArray(data)?data:data.records;if(!Array.isArray(incoming))throw Error('格式錯誤');if(!confirm(`匯入 ${incoming.length} 筆紀錄？相同 ID 將以匯入資料覆蓋。`))return;const m=new Map(records.map(x=>[x.id,x]));incoming.forEach(x=>{if(x.id)m.set(x.id,x)});records=[...m.values()];if(save()){dashboard();alert('匯入完成。')}}catch(err){alert('無法讀取此 JSON 備份檔。')}finally{e.target.value=''}};
+load();dashboard();
+})();
+</script>
+</body>
+</html>
